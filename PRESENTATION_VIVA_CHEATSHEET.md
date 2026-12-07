@@ -26,7 +26,7 @@ The main contribution is not a claim that a new data structure was invented. It 
 
 1. **Problem:** explain why arrival order and expiry order can differ.
 2. **Data structure:** open `src/engine.c`; show the comparator and heap operations. The deterministic priority key is expiry day, received day, then lexicographical batch ID.
-3. **Live FEFO example:** run `.\.demo.ps1 -Quick` from the repository root, or use the FEFO demo shown by the script. Explain partial allocation and shortfall.
+3. **Live FEFO example:** run `.\demo.ps1 -Quick` from the repository root, or use the FEFO demo shown by the script. Explain partial allocation and shortfall.
 4. **Structure experiment:** show `structure_benchmark_summary.csv`. Explain that Heap FEFO and Linear FEFO use the same priority rule; the experiment isolates selection/removal performance.
 5. **Policy experiment:** show `policy_experiment_summary.csv`. Explain that FEFO and FIFO replay the same immutable arrival and demand trace.
 6. **Validation:** mention tests and CI. Close with the scope boundary: synthetic workload, recorded dates only, no food-safety certification.
