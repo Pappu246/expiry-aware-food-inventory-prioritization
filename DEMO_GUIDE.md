@@ -21,7 +21,7 @@ The repository also contains two separate user-interface projects: a local-first
 4. Run the complete short demonstration once before class:
 
 ```powershell
-.\\demo.ps1 -Quick
+.\demo.ps1 -Quick
 ```
 
 The quick run compiles the app, runs the normal tests and separate allocation-failure tests, shows the FEFO demonstration, and replays a 100-batch synthetic scenario. The C11 demonstration does not need an API key or a network connection.
@@ -29,7 +29,7 @@ The quick run compiles the app, runs the normal tests and separate allocation-fa
 For full evidence generation (the policy matrix and five-size benchmark), run:
 
 ```powershell
-.\\demo.ps1
+.\demo.ps1
 ```
 
 Run the full evidence generation before class, not for the first time in front of the faculty.
@@ -72,7 +72,7 @@ Treat the cloud UI as an optional closing demonstration. Sign in before class an
 
 - **GCC/Clang not found:** install a C11 compiler and restart VS Code so its PATH is refreshed.
 - **PowerShell blocks scripts:** use an approved terminal/policy for this local project. Do not weaken machine-wide execution policy just for the demo.
-- **No internet in class:** run ` .\\demo.ps1 -Quick` before class and use the C11 demo. Its core build/tests do not need a network service.
+- **No internet in class:** run ` .\demo.ps1 -Quick` before class and use the C11 demo. Its core build/tests do not need a network service.
 - **Cloud UI login/network issue:** skip the optional cloud segment; continue with the C11 engine, test evidence and CSV results.
 
 ## Expected generated files
