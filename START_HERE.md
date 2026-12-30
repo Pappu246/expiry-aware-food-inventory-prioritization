@@ -2,9 +2,9 @@
 
 ## Cloud FreshTrack Inventory (deployed)
 
-Open [FreshTrack Inventory](https://freshtrack-inventory.vercel.app/) or the [Expiry-Aware production URL](https://expiry-aware-food-inventory-priorit.vercel.app/). Both currently serve the same Git-connected production deployment from `main`. The app includes Google sign-in, email/password, inventory, expiry alerts, FEFO/FIFO issuing, movements, reports and backup/restore. The old Vercel project is now named `freshtrack-inventory-legacy` and is kept for rollback.
+Open the canonical [Expiry-Aware production URL](https://expiry-aware-food-inventory-priorit.vercel.app/). The alternate [FreshTrack URL](https://freshtrack-inventory.vercel.app/) is registered under the separate `freshtrack-inventory-legacy` Vercel project; current Vercel metadata shows a different READY deployment there, so do not assume the two URLs serve the same release. On 18 December 2026, the primary deployment was READY at commit `10f44dc0cb601898e48414eeec96316a92126423`. The alternate URL's HTTP content and both sign-in flows were not rechecked during this audit. Keep the legacy project for rollback until an approved alias migration is verified. The app source includes Google sign-in, email/password, inventory, expiry alerts, FEFO/FIFO issuing, movements, reports and backup/restore.
 
-Supabase reports Google enabled and both hostnames redirect to Google's authorization page. The final interactive Google consent and signed-in inventory workflow still need one real-account smoke test; do not mistake the preflight redirect for a completed login.
+Earlier Supabase/Vercel preflight notes reported Google enabled and authorization redirects for both hostnames; those are historical checks, not a fresh test of the current separate project assignments. The final interactive Google consent and signed-in inventory workflow still need a dedicated-account smoke test; do not mistake an authorization redirect for a completed login.
 
 ## Local application: FreshTrack website
 

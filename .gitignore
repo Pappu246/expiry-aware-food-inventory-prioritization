@@ -23,5 +23,8 @@
 
 # Local tooling
 .DS_Store
+
+# Supabase schema replay test dependencies
+/supabase/node_modules/
 Thumbs.db
 *.log
