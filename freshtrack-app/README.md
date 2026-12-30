@@ -4,7 +4,7 @@ This folder preserves the existing FreshTrack Inventory experience: dashboard, i
 
 The sign-in card includes Continue with Google, email/password authentication, and an accessible Show/Hide password toggle so users can check what they typed. Supabase reported Google enabled and the authorization endpoint redirected to Google's OAuth screen; full interactive sign-in has not been automated. Keep the existing FreshTrack hostname in the Supabase Auth redirect allow-list through the release cutover.
 
-
+The dashboard's **Use first** list is a review-only FEFO prompt built from the signed-in account's existing batches. It excludes expired, empty, future-received, archived, and non-active safety-status rows when that status field exists; the button only prefills the issue form and never submits automatically. It does not certify food safety or claim that waste was prevented. The current cloud inventory schema remains account-scoped, not organization/location multi-tenant.
 
 ## Easy, accessible user experience
 

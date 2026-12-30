@@ -121,11 +121,12 @@ function renderDashboard() {
     return `<div class="alert-row"><span class="alert-symbol ${status}">${status === 'expired' ? '!' : '◷'}</span><div><div class="alert-name">${esc(b.itemName)}</div><div class="alert-meta">Batch ${esc(b.batchCode)} · ${status === 'expired' ? `${Math.abs(dayDiff(b.expiryDate))} day(s) past expiry` : `Expires in ${Math.max(0, dayDiff(b.expiryDate))} day(s)`}</div></div><div class="alert-right"><div class="alert-qty">${n(b.quantity)} ${esc(b.unit)}</div><div class="alert-date">${compactDate(b.expiryDate)}</div></div></div>`;
   }).join('') : `<div class="empty-state"><span class="empty-state-icon">✓</span><strong>All clear for now</strong><p>No batches are expired or within the ${n(state.settings.alertDays, 0)}-day alert window.</p></div>`;
 
-  const expiringRows = batches.filter((b) => Number(b.quantity) > 0).sort((a, b) => a.expiryDate.localeCompare(b.expiryDate)).slice(0, 5);
-  $('#expiringTable').innerHTML = expiringRows.length ? expiringRows.map((b) => {
-    const status = statusOf(b);
-    return `<tr><td><div class="item-cell"><span class="item-avatar ${esc((b.category || '').toLowerCase())}">${esc(batchIcon(b))}</span><span class="item-copy"><strong>${esc(b.itemName)}</strong><small>${esc(b.batchCode)}</small></span></div></td><td><span class="qty-cell">${n(b.quantity)} <small>${esc(b.unit)}</small></span></td><td>${dateLabel(b.expiryDate)}<div class="alert-meta">${esc(expiryCountdownLabel(b.expiryDate))}</div></td><td>${esc(b.supplier || '—')}</td><td><span class="status-pill ${status}">${statusLabel(status)}</span></td></tr>`;
-  }).join('') : `<tr><td colspan="5" class="empty-cell">No stock yet. Add a batch to see expiry tracking here.</td></tr>`;
+  const useFirst = Array.isArray(state.summary?.useFirst) ? state.summary.useFirst : [];
+  $('#expiringTable').innerHTML = useFirst.length ? useFirst.slice(0, 8).map((row) => {
+    const expiryLabel = expiryCountdownLabel(row.nextExpiryDate);
+    const actionLabel = `Prepare FEFO issue for ${row.itemName}, ${n(row.quantityInWindow)} ${row.unit}`;
+    return `<tr><td><div class="item-copy"><strong>${esc(row.itemName)}</strong><small>${esc(row.unit)}</small></div></td><td><span class="qty-cell">${n(row.quantityInWindow)} <small>${esc(row.unit)}</small></span></td><td>${dateLabel(row.nextExpiryDate)}<div class="alert-meta">${esc(expiryLabel)}</div></td><td>${n(row.batchCount, 0)}</td><td>${row.enteredCostValue > 0 ? esc(money(row.enteredCostValue)) : '—'}</td><td><button class="row-action" data-action="plan-fefo" data-item="${esc(row.itemName)}" data-unit="${esc(row.unit)}" data-quantity="${esc(row.quantityInWindow)}" aria-label="${esc(actionLabel)}">Plan FEFO issue</button></td></tr>`;
+  }).join('') : `<tr><td colspan="6" class="empty-cell">No unexpired stock is inside the current ${n(state.settings.alertDays, 0)}-day alert window.</td></tr>`;
 
   const categoryMap = Object.create(null);
   batches.forEach((b) => { const name = b.category || 'Uncategorized'; categoryMap[name] = (categoryMap[name] || 0) + (Number(b.quantity) || 0); });
@@ -199,6 +200,41 @@ function updateIssueAvailability() {
   const batches = activeBatches().filter((b) => b.itemName.toLowerCase() === selected.itemName.toLowerCase() && b.unit.toLowerCase() === selected.unit.toLowerCase() && Number(b.quantity) > 0 && b.receivedDate <= todayISO() && b.expiryDate >= todayISO());
   hint.textContent = `${n(sumQuantity(batches))} ${selected.unit} currently available across ${batches.length} eligible batch${batches.length === 1 ? '' : 'es'}.`;
 }
+function prepareFefoIssue(itemName, unit, requestedQuantity) {
+  const normalize = (value) => String(value ?? '').trim().toLowerCase();
+  const row = (state.summary?.useFirst || []).find((entry) => normalize(entry.itemName) === normalize(itemName) && normalize(entry.unit) === normalize(unit));
+  const quantity = Number(requestedQuantity);
+  if (!row || !Number.isFinite(quantity) || quantity <= 0) {
+    showToast('Use-first plan is out of date', 'Refresh inventory and review the current expiry window.', 'warning');
+    return;
+  }
+  showPage('issue');
+  const select = $('#issueItem');
+  const option = Array.from(select.options).find((candidate) => {
+    try {
+      const value = JSON.parse(decodeURIComponent(candidate.value));
+      return normalize(value.itemName) === normalize(row.itemName) && normalize(value.unit) === normalize(row.unit);
+    } catch { return false; }
+  });
+  if (!option) {
+    showToast('Eligible stock changed', 'Refresh inventory before planning an issue.', 'warning');
+    return;
+  }
+  select.value = option.value;
+  updateIssueAvailability();
+  const current = groupEligibleItems().find((entry) => normalize(entry.itemName) === normalize(row.itemName) && normalize(entry.unit) === normalize(row.unit));
+  const safeQuantity = current ? Math.min(quantity, Number(row.quantityInWindow), Number(current.available), 1e9) : 0;
+  if (safeQuantity <= 0) {
+    showToast('No eligible quantity remains', 'Refresh inventory and review the current stock.', 'warning');
+    return;
+  }
+  $('#issueQuantity').value = String(roundToThree(safeQuantity));
+  $('input[name="policy"][value="FEFO"]').checked = true;
+  $$('.policy-option').forEach((label) => label.classList.toggle('selected', $('input', label).checked));
+  $('#issueQuantity').focus();
+  showToast('FEFO plan prepared', 'Review the quantity and confirm the issue only after the stock is actually used. Nothing has been changed yet.');
+}
+function roundToThree(value) { return Math.round((Number(value) + Number.EPSILON) * 1000) / 1000; }
 function renderMovements() {
   const all = state.movements || [];
   const totals = { RECEIVE: 0, ADJUSTMENT_ADD: 0, ISSUE: 0 };
@@ -329,6 +365,7 @@ document.addEventListener('click', async (event) => {
     if (action === 'edit') openBatchDialog(id);
     else if (action === 'adjust') openAdjustDialog(id);
     else if (action === 'writeoff') openAdjustDialog(id, 'writeoff');
+    else if (action === 'plan-fefo') prepareFefoIssue(actionButton.dataset.item, actionButton.dataset.unit, actionButton.dataset.quantity);
     else if (action === 'archive' && confirm('Archive this zero-quantity batch? Its movement history will be retained.')) {
       try { await post(`/api/batches/${encodeURIComponent(id)}/archive`, {}); await refresh({ quiet: true }); showToast('Batch archived', 'Its movement records are still available.'); }
       catch (error) { showToast('Could not archive batch', error.message, 'error'); }

@@ -3,7 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
-  addDaysISO, allocateStock, compareFefo, getBatchStatus, isValidDate, MinHeap, normalizeImportedRow,
+  addDaysISO, allocateStock, buildUseFirstQueue, compareFefo, getBatchStatus, isValidDate, MinHeap, normalizeImportedRow,
   parseCsv, summarize, todayISO, validateBatch,
 } = require('../lib/inventory');
 
@@ -131,6 +131,46 @@ test('reports partial fulfillment instead of silently claiming the full request'
 test('rejects invalid policy and date in allocator', () => {
   assert.throws(() => allocateStock([batch()], { itemName: 'Basmati Rice', unit: 'kg', quantity: 1, policy: 'RANDOM', issueDate: today }), /Policy/);
   assert.throws(() => allocateStock([batch()], { itemName: 'Basmati Rice', unit: 'kg', quantity: 1, policy: 'FEFO', issueDate: 'not-a-date' }), /Issue date/);
+});
+
+test('use-first queue groups eligible near-expiry stock and excludes expired, archived, empty and future receipts', () => {
+  const items = [
+    batch({ id: 'near-1', batchCode: 'NEAR-1', itemName: 'Rice', quantity: 2, costPerUnit: 10, expiryDate: addDaysISO(today, 2) }),
+    batch({ id: 'near-2', batchCode: 'NEAR-2', itemName: 'Rice', quantity: 3, costPerUnit: 4, expiryDate: today }),
+    batch({ id: 'outside-window', batchCode: 'LATER', itemName: 'Rice', quantity: 50, expiryDate: addDaysISO(today, 8) }),
+    batch({ id: 'expired', batchCode: 'OLD', itemName: 'Rice', quantity: 8, expiryDate: addDaysISO(today, -1) }),
+    batch({ id: 'archived', batchCode: 'ARCHIVED', itemName: 'Rice', quantity: 12, expiryDate: today, archived: true }),
+    batch({ id: 'empty', batchCode: 'EMPTY', itemName: 'Rice', quantity: 0, expiryDate: today }),
+    batch({ id: 'future-receipt', batchCode: 'FUTURE', itemName: 'Rice', quantity: 7, receivedDate: addDaysISO(today, 1), expiryDate: addDaysISO(today, 2) }),
+  ];
+  const queue = buildUseFirstQueue(items, today, 7);
+  assert.deepEqual(queue, [{
+    itemName: 'Rice', unit: 'kg', quantityInWindow: 5, enteredCostValue: 32,
+    nextExpiryDate: today, batchCount: 2,
+  }]);
+});
+
+test('use-first queue sorts different items by nearest expiry with stable name tie-breaks', () => {
+  const queue = buildUseFirstQueue([
+    batch({ itemName: 'Zucchini', unit: 'kg', expiryDate: addDaysISO(today, 3) }),
+    batch({ itemName: 'Rice', unit: 'kg', expiryDate: addDaysISO(today, 1) }),
+    batch({ itemName: 'Beans', unit: 'kg', expiryDate: addDaysISO(today, 1) }),
+  ], today, 7);
+  assert.deepEqual(queue.map((row) => row.itemName), ['Beans', 'Rice', 'Zucchini']);
+});
+
+test('use-first queue validates the reference date and bounds the alert window', () => {
+  assert.throws(() => buildUseFirstQueue([], 'not-a-date', 7), /valid YYYY-MM-DD/);
+  const queue = buildUseFirstQueue([batch({ expiryDate: addDaysISO(today, 8) })], today, 0);
+  assert.equal(queue.length, 0, 'invalid alert windows fall back to the seven-day default');
+});
+
+test('summary includes an eligible use-first queue without recommending expired stock', () => {
+  const report = summarize([
+    batch({ itemName: 'Dairy', quantity: 2, expiryDate: addDaysISO(today, 1) }),
+    batch({ itemName: 'Expired Dairy', quantity: 4, expiryDate: addDaysISO(today, -1) }),
+  ], [], { alertDays: 7 }, today);
+  assert.deepEqual(report.useFirst.map((row) => row.itemName), ['Dairy']);
 });
 
 test('summary excludes archived batches, values expiry risk and keeps category quantities', () => {

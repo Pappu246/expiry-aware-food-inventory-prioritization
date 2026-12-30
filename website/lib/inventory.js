@@ -100,6 +100,43 @@ function compareFifo(a, b) {
     a.batchCode.localeCompare(b.batchCode);
 }
 
+function buildUseFirstQueue(batches, today = todayISO(), alertDays = 7) {
+  if (!isValidDate(today)) throw new Error('Queue date must be a valid YYYY-MM-DD date.');
+  const safeAlertDays = Number.isInteger(Number(alertDays)) && Number(alertDays) >= 1 && Number(alertDays) <= 90
+    ? Number(alertDays)
+    : 7;
+  const groups = new Map();
+  for (const batch of batches) {
+    const quantity = Number(batch.quantity);
+    if (batch.archived || !Number.isFinite(quantity) || quantity <= 0) continue;
+    if (!isValidDate(batch.receivedDate) || batch.receivedDate > today) continue;
+    if (!isValidDate(batch.expiryDate) || batch.expiryDate < today || batch.expiryDate > addDaysISO(today, safeAlertDays)) continue;
+    const itemName = cleanText(batch.itemName, 120);
+    const unit = cleanText(batch.unit, 24);
+    if (!itemName || !unit) continue;
+    const key = `${normalizeKey(itemName)}\u001f${normalizeKey(unit)}`;
+    if (!groups.has(key)) groups.set(key, {
+      itemName,
+      unit,
+      quantityInWindow: 0,
+      enteredCostValue: 0,
+      nextExpiryDate: batch.expiryDate,
+      batchCount: 0,
+    });
+    const group = groups.get(key);
+    group.quantityInWindow = roundQty(group.quantityInWindow + quantity);
+    const costPerUnit = Number(batch.costPerUnit);
+    group.enteredCostValue = roundQty(group.enteredCostValue + quantity * (Number.isFinite(costPerUnit) && costPerUnit >= 0 ? costPerUnit : 0));
+    group.nextExpiryDate = group.nextExpiryDate < batch.expiryDate ? group.nextExpiryDate : batch.expiryDate;
+    group.batchCount++;
+  }
+  return [...groups.values()].sort((a, b) =>
+    a.nextExpiryDate.localeCompare(b.nextExpiryDate) ||
+    a.itemName.localeCompare(b.itemName) ||
+    a.unit.localeCompare(b.unit)
+  );
+}
+
 class MinHeap {
   constructor(values = [], compare = (a, b) => a - b) {
     this.values = values.slice();
@@ -174,7 +211,7 @@ function allocateStock(batches, { itemName, unit, quantity, policy = 'FEFO', iss
 }
 
 function summarize(batches, movements = [], settings = {}, today = todayISO()) {
-  const alertDays = Number.isInteger(Number(settings.alertDays)) ? Number(settings.alertDays) : 7;
+  const alertDays = Number.isInteger(Number(settings.alertDays)) && Number(settings.alertDays) >= 1 && Number(settings.alertDays) <= 90 ? Number(settings.alertDays) : 7;
   const active = batches.filter((b) => !b.archived);
   const status = (b) => getBatchStatus(b, today, alertDays);
   const totalUnits = roundQty(active.reduce((sum, b) => sum + (Number(b.quantity) || 0), 0));
@@ -199,6 +236,7 @@ function summarize(batches, movements = [], settings = {}, today = todayISO()) {
     categories,
     alertDays,
     alerts: active.filter((b) => ['expired', 'expiring'].includes(status(b))).sort((a, b) => a.expiryDate.localeCompare(b.expiryDate)),
+    useFirst: buildUseFirstQueue(active, today, alertDays),
   };
 }
 
@@ -244,7 +282,7 @@ function normalizeImportedRow(row) {
 }
 
 module.exports = {
-  addDaysISO, allocateStock, cleanText, compareFefo, compareFifo, eligibleBatches, getBatchStatus, MinHeap,
+  addDaysISO, allocateStock, buildUseFirstQueue, cleanText, compareFefo, compareFifo, eligibleBatches, getBatchStatus, MinHeap,
   isValidDate, normalizeImportedRow, normalizeKey, parseCsv, roundQty,
   summarize, todayISO, validateBatch,
 };

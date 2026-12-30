@@ -42,11 +42,12 @@ test('browser config is the public Supabase client config only', () => {
   assert.doesNotMatch(cfg.publishableKey, /service.role|secret|razorpay|stripe/i);
 });
 
-test('build config copies four required source assets to public output', () => {
+test('build config copies all required source assets, including the use-first planner', () => {
   const pkg = JSON.parse(read('package.json'));
   assert.equal(pkg.scripts.build, 'node build.js');
-  for (const name of ['index.html', 'app.js', 'styles.css', 'config.js']) assert.ok(fs.statSync(path.join(root, name)).isFile());
-  for (const name of ['index.html', 'app.js', 'styles.css', 'config.js']) assert.ok(read('build.js').includes(name));
+  for (const name of ['index.html', 'app.js', 'use-first.js', 'styles.css', 'config.js', 'easy-mode.js', 'easy-mode.css']) assert.ok(fs.statSync(path.join(root, name)).isFile());
+  for (const name of ['index.html', 'app.js', 'use-first.js', 'styles.css', 'config.js', 'easy-mode.js', 'easy-mode.css']) assert.ok(read('build.js').includes(name));
+  assert.match(read('index.html'), /<script defer src="\/use-first\.js"><\/script>/);
   assert.equal(JSON.parse(read('vercel.json')).outputDirectory, 'public');
 });
 
@@ -66,6 +67,19 @@ test('dashboard navigation is accessible and every quick link has a destination'
   assert.match(html, /aria-label="Filter inventory by status"/);
   assert.match(css, /\.skip-link:focus/);
   assert.match(css, /\.quicknav a:focus-visible/);
+});
+
+test('cloud dashboard use-first prompt is review-only and FEFO still requires explicit submit', () => {
+  const html = read('index.html');
+  const app = read('app.js');
+  assert.match(html, /id="use-first"/);
+  assert.match(html, /id="useFirstRows"/);
+  assert.match(html, /no stock changes until you review and submit after actual use/i);
+  assert.match(app, /data-plan-use-first/);
+  assert.match(app, /function prepareUseFirstIssue\(/);
+  assert.match(app, /submit only after actual use; no stock has changed yet/i);
+  assert.match(app, /active\.filter\(issueEligible\)/);
+  assert.match(app, /b\.item_name===name&&issueEligible\(b\)/);
 });
 
 test('search and filter empty states explain how to recover', () => {
