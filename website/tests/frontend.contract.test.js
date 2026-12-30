@@ -11,6 +11,7 @@ const js = fs.readFileSync(path.join(root, 'public', 'app.js'), 'utf8');
 const css = fs.readFileSync(path.join(root, 'public', 'styles.css'), 'utf8');
 const launcher = fs.readFileSync(path.join(root, 'START_WEBSITE.bat'), 'utf8');
 const stopLauncher = fs.readFileSync(path.join(root, 'STOP_WEBSITE.bat'), 'utf8');
+const guide = fs.readFileSync(path.join(root, 'docs', 'USER_GUIDE.md'), 'utf8');
 
 test('website asset references and DOM IDs are consistent', () => {
   const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
@@ -22,6 +23,21 @@ test('website asset references and DOM IDs are consistent', () => {
   assert.match(html, /href="\/styles\.css"/);
   assert.match(html, /src="\/app\.js"/);
   assert.ok(css.includes('.expiry-preview'), 'expiry preview must have a visible style');
+});
+
+test('dashboard offers a review-first FEFO plan using only the eligible use-first queue', () => {
+  assert.match(html, /Use first · eligible stock/);
+  assert.match(html, /Plan FEFO issue/);
+  assert.match(html, /does not issue stock/);
+  assert.match(html, /id="expiringTable"/);
+  assert.match(js, /const useFirst = Array\.isArray\(state\.summary\?\.useFirst\)/);
+  assert.match(js, /data-action="plan-fefo"/);
+  assert.match(js, /function prepareFefoIssue\(/);
+  assert.match(js, /Nothing has been changed yet/);
+  assert.match(js, /safeQuantity = current \? Math\.min\(quantity, Number\(row\.quantityInWindow\), Number\(current\.available\), 1e9\)/);
+  assert.match(guide, /it does not change stock/i);
+  assert.match(guide, /not a food-safety certification/i);
+  assert.match(guide, /Never use expired stock/i);
 });
 
 test('manual batch form exposes and updates a live expiry preview', () => {

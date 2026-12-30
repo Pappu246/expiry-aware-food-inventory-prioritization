@@ -42,6 +42,8 @@ This roadmap distinguishes existing functionality from future acceptance. Timeli
 
 **Objective:** track actual waste and action outcomes while preserving food-safety constraints.
 
+**Prototype progress:** the local-only website now groups on-hand, unexpired batches inside the alert window into a sorted “Use first” queue and can prefill (but never auto-submit) a FEFO issue. This prioritizes timely stock rotation; it does not prove that food was used or waste was prevented. The prompt is not a food-safety certification and does not authorize donation.
+
 **Acceptance criteria:** reason-coded quantity/cost write-off; expiring-soon action list; sell/use-first recommendations use current eligible stock only; donation eligibility rules signed off by qualified operator; expired/quarantined/recall-held stock blocked by DB; manager approval where sensitive; verified handover record (recipient, quantity, timestamp, authorization); reconciliation tests ensure no double-counting.
 
 ## Phase E — Production UX

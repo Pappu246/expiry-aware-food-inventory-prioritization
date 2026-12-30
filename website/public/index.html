@@ -67,8 +67,9 @@
             </section>
           </div>
           <section class="panel stock-panel">
-            <div class="panel-heading"><div><h2>Expiring soon</h2><p>Closest expiry dates across your active stock.</p></div><button class="text-button" data-page="inventory">See all batches <span>→</span></button></div>
-            <div class="table-wrap"><table><thead><tr><th>ITEM / BATCH</th><th>QUANTITY</th><th>EXPIRY DATE</th><th>SUPPLIER</th><th>STATUS</th></tr></thead><tbody id="expiringTable"><tr><td colspan="5" class="empty-cell">Loading inventory…</td></tr></tbody></table></div>
+            <div class="panel-heading"><div><h2>Use first · eligible stock</h2><p>Unexpired on-hand quantities inside your alert window, prioritised by earliest expiry.</p></div><button class="text-button" data-page="inventory">See all batches <span>→</span></button></div>
+            <p class="field-hint">“Plan FEFO issue” only prepares a quantity for review; it does not issue stock. Confirm actual use and follow your food-safety procedures.</p>
+            <div class="table-wrap"><table><thead><tr><th>ITEM / UNIT</th><th>QUANTITY IN WINDOW</th><th>NEXT EXPIRY</th><th>BATCHES</th><th>ENTERED-COST VALUE</th><th>ACTION</th></tr></thead><tbody id="expiringTable"><tr><td colspan="6" class="empty-cell">Loading eligible stock…</td></tr></tbody></table></div>
           </section>
           <div class="overview-bottom-grid">
             <section class="panel category-panel"><div class="panel-heading"><div><h2>Stock by category</h2><p>Current quantity distribution</p></div></div><div id="categoryChart" class="category-chart"></div></section>

@@ -26,6 +26,7 @@
 
 - Existing C11 structure benchmark and FEFO/FIFO policy experiment datasets are synthetic or historical controlled runs. They do not represent deployed product latency, operating stock or measured waste reduction.
 - No sales history, forecast, model evaluation, ML accuracy metric or real-data recommendation is present.
+- The local-only website now presents a review-first FEFO “Use first” queue for eligible stock, but it does not track whether a prompt was accepted, food was actually used, or waste was prevented. The queue is not integrated with FreshTrack Cloud and is not food-safety or donation advice.
 - No permitted pilot, baseline measurement, comparison group, recommendation acceptance/rejection data, real food waste/stockout outcome or causal impact estimate is recorded.
 - No forecast or impact claim may be made until real authorized data, defensible evaluation and documented limitations exist.
 

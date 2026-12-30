@@ -38,10 +38,12 @@ jobs:
         run: |
           cd freshtrack-app
           node --check app.js
+          node --check use-first.js
           node --check build.js
           npm test
           npm run build
           node --check public/app.js
+          node --check public/use-first.js
       - name: Validate FreshTrack Vercel output and security headers
         run: |
           node - <<'NODE'

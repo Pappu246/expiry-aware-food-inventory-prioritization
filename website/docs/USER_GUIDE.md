@@ -13,6 +13,12 @@ For each received batch, enter its own unique batch code, item name, category, q
 
 If the same product arrives on different dates or has different expiry dates, record separate batches. Do not merge batches if that would hide their different expiry dates.
 
+## Prevent avoidable expiry
+
+The overview's **Use first · eligible stock** list groups on-hand batches whose recorded expiry is today or within your configured alert window. It excludes archived, empty, future-received and already-expired batches, then sorts by the nearest expiry date. Entered-cost value is only an estimate based on the costs recorded in inventory; it is not a measured saving or waste-reduction result.
+
+Select **Plan FEFO issue** to open the issue form with a suggested quantity. This is only a prefilled plan: it does not change stock. Verify the actual amount being used and confirm the issue after use. FEFO allocates the earliest-expiring eligible stock first. The label/date check is not a food-safety certification; follow package instructions and your local handling procedures. Never use expired stock based on this prompt.
+
 ## Issue stock
 
 1. Open **Issue stock**.
