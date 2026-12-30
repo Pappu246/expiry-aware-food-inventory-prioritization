@@ -1,5 +1,9 @@
 # FreshTrack consolidation — release and rollback status
 
+## Audit update — 18 December 2026
+
+The checklist items below document earlier release checks, not a fresh verification of the present public aliases. Current Vercel metadata shows the primary `expiry-aware-food-inventory-priorit.vercel.app` deployment READY at commit `10f44dc0cb601898e48414eeec96316a92126423`; `freshtrack-inventory.vercel.app` is associated with the separate `freshtrack-inventory-legacy` project and another deployment. No HTTP/login smoke test was run in this audit. Preserve the legacy project and do not reassign domains without approval and verification. Supabase service health/schema were not independently confirmed; see [current state audit](CURRENT_STATE_AUDIT.md).
+
 ## Completed
 
 - Canonical GitHub repository: https://github.com/Pappu246/expiry-aware-food-inventory-prioritization
@@ -9,7 +13,7 @@
 - Vercel root: `freshtrack-app`; build command: `npm run build`; output: `public`
 - Main URL: https://expiry-aware-food-inventory-priorit.vercel.app/
 - FreshTrack URL: https://freshtrack-inventory.vercel.app/
-- Both hostnames are assigned to the same deployment and both serve the FreshTrack UI.
+- At the time of the earlier checklist verification, both hostnames were reported as serving the same deployment and FreshTrack UI. This is historical; the 18 December 2026 Vercel metadata now lists the alternate hostname under the separate legacy project.
 - The old Vercel project is renamed `freshtrack-inventory-legacy` and its prior deployment remains available for rollback.
 - Full CI: https://github.com/Pappu246/expiry-aware-food-inventory-prioritization/actions/runs/38250133282 — success.
 - Archive validation: https://github.com/Pappu246/expiry-aware-food-inventory-prioritization/actions/runs/38250132643 — success.

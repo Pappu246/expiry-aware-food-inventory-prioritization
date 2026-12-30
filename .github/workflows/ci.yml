@@ -1,7 +1,7 @@
-name: C11 CI
+name: Repository CI
 on:
   push:
-    branches: [main, dev, "audit/**", "c11-full-inventory-app-2026-10-11", "freshtrack/**"]
+    branches: [main, dev, "audit/**", "c11-full-inventory-app-2026-10-11", "freshtrack/**", "arena/**"]
   pull_request:
     branches: [main, dev, "audit/**"]
   workflow_dispatch:
@@ -26,6 +26,10 @@ jobs:
         run: node --test tests/showcase.contract.test.js
       - name: Sanitizer tests
         run: make test-sanitize
+      - name: Supabase schema replay and org access prototypes
+        run: |
+          npm ci --prefix supabase --ignore-scripts --no-audit --no-fund
+          npm --prefix supabase test
       - name: Website tests
         run: |
           cd website

@@ -7,7 +7,7 @@
 - **[Open FreshTrack Inventory — primary production link](https://expiry-aware-food-inventory-priorit.vercel.app/)**
 - **[Open FreshTrack Inventory — alternate direct link](https://freshtrack-inventory.vercel.app/)**
 
-Both links currently point to the same ready production deployment. Use the primary link as the canonical address; after future deployments, the alternate alias may need to be reassigned to the newest release.
+The primary URL is the canonical FreshTrack deployment. Vercel metadata checked on 18 December 2026 shows it on the current `expiry-aware-food-inventory-prioritization` project; `freshtrack-inventory.vercel.app` remains assigned to the separate `freshtrack-inventory-legacy` project and a different READY deployment. Their current HTTP content was not verified in this audit, so do not assume both aliases serve the same release. Keep the legacy project until an approved alias migration is tested.
 
 ## Open the project
 
@@ -25,9 +25,29 @@ Both links currently point to the same ready production deployment. Use the prim
 - **Submission bundle (PDF/DOCX/PPTX reports, viva notes, rubric and figures):** [Download ZIP](submission/A6_Submission_Artifacts.zip)
 - **Tests:** [tests/](tests/)
 - **Benchmark and experiment CSVs:** [CSV results in repository root](./)
-- **C11 CI workflow and run history:** [GitHub Actions](https://github.com/Pappu246/expiry-aware-food-inventory-prioritization/actions/workflows/ci.yml)
+- **Repository CI workflow and run history:** [GitHub Actions](https://github.com/Pappu246/expiry-aware-food-inventory-prioritization/actions/workflows/ci.yml)
 
 The account-based cloud UI source is in `freshtrack-app/` and is deployed by the linked Vercel project. The primary URL above is the canonical production address; check the Vercel deployment details for the exact current commit. The secondary alias may lag behind a future release unless it is reassigned. Google OAuth redirect preflight has been checked, but a complete interactive sign-in and return to the dashboard has not been verified by automated tests.
+
+## Platform modernization audit (18 December 2026)
+
+This repository was audited before implementation changes. Evidence-based findings and the phased plan are documented here:
+
+- [Current state audit](CURRENT_STATE_AUDIT.md)
+- [Feature gap analysis](FEATURE_GAP_ANALYSIS.md)
+- [Target architecture and technology decision](TARGET_ARCHITECTURE.md)
+- [Implementation roadmap](IMPLEMENTATION_ROADMAP.md)
+- [Risk register](RISK_REGISTER.md)
+- [Security threat model](SECURITY_THREAT_MODEL.md)
+- [Data model](DATA_MODEL.md)
+- [API specification](API_SPECIFICATION.md)
+- [ML experiment report](ML_EXPERIMENT_REPORT.md)
+- [Benchmark report](BENCHMARK_REPORT.md)
+- [Pilot validation report](PILOT_VALIDATION_REPORT.md)
+- [Deployment runbook](DEPLOYMENT_RUNBOOK.md)
+- [Known limitations](KNOWN_LIMITATIONS.md)
+
+The audit identified an unresolved Supabase schema/migration reproducibility gap. No production schema, account data, credentials or deployment aliases were changed.
 
 ## Features
 
